@@ -1,6 +1,19 @@
-# EditSlice
+# EditSlice · Function retrieval for coding agents
 
-Pack the functions a bug report points at, under a token budget. When BM25's first file is the file that changes, the edited function still begins a median of 1727 tokens into it on SWE-bench Lite and 1629 tokens into it on the competition's development tasks. Reading that file from the top contains the edit 21 and 9 times. Packing functions inside the same file contains it 48 and 17 times. Gemma 4 12B QAT, given those same 1024 tokens, names the gold function 109 times from packed spans and 88 times from the file prefix on SWE-bench Lite, and 48 versus 38 on the development set. The note is `paper/writeup.md`.
+Given a bug report and a limited context window, which parts of a repository should an agent read first? EditSlice ranks Python functions with BM25 and packs whole functions into the available space.
+
+## What changed at a 1,024-token budget?
+
+| Evaluation on SWE-bench Lite | File prefix | Packed functions |
+|---|---:|---:|
+| Edited function fully visible when the top file is correct (62 tasks) | 21/62 | 48/62 |
+| Gemma 4 12B QAT names the edited function (all 280 scored tasks) | 88/280 | 109/280 |
+
+The model located the target in **21 more tasks** (+7.5 percentage points). The first row isolates context selection when file retrieval succeeds. The second includes file retrieval failures. Neither measure establishes that the model fixed the bug.
+
+Of 300 tasks, 18 edits were outside functions, one commit was missing and one task raised an error. Budgets use a character-based token estimate. The development split is reported separately in the [study](paper/writeup.md).
+
+[Evaluation summary](results/summary.json) · [Per-task results](results/per_task.jsonl) · [Ranker](editslice/rank.py)
 
 The command ranks functions with BM25 over the path, signature, docstring and body, then packs whole spans until the budget is spent. A span that does not fit is skipped. The evaluation also reads files from the top, packs functions only inside the top one, three or five files, and scores a symbol graph (name, quoted string, raised exception, test-to-callee) that stays quiet when a signal is common. The graph does not beat the function text. It is built with the standard library parser.
 
